@@ -157,7 +157,7 @@ router.post('/:id/submit', authMiddleware, async (req: Request, res: Response): 
       const scoringRule = questionnaire.scoring_rule ? JSON.parse(questionnaire.scoring_rule) : null
       const result = calculateScore(answers, questions, scoringRule, questionnaire.code)
 
-      db.prepare('UPDATE assessments SET status = ?, progress = 1, completed_at = datetime(\'now\', \'localtime\') WHERE id = ?')
+      db.prepare('UPDATE assessments SET status = ?, progress = 100, completed_at = datetime(\'now\', \'localtime\') WHERE id = ?')
         .run('completed', assessment.id)
 
       const existingResult = db.prepare('SELECT id FROM assessment_results WHERE assessment_id = ?').get(assessment.id)
