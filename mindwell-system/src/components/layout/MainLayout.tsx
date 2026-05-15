@@ -21,14 +21,15 @@ export default function MainLayout() {
   const location = useLocation()
   const loadUser = useAuthStore((s) => s.loadUser)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const initialized = useAuthStore((s) => s.initialized)
   const theme = useAccessibilityStore((s) => s.theme)
   const [showEmergency, setShowEmergency] = useState(false)
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && !initialized) {
       loadUser()
     }
-  }, [])
+  }, [isAuthenticated, initialized])
 
   useEffect(() => {
     document.documentElement.classList.remove('light', 'dark')

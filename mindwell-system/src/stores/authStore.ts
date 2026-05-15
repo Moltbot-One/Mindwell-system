@@ -13,6 +13,7 @@ interface AuthState {
   token: string | null
   isAuthenticated: boolean
   loading: boolean
+  initialized: boolean
   login: (phone: string, password: string) => Promise<void>
   register: (phone: string, password: string, name: string) => Promise<void>
   logout: () => void
@@ -24,14 +25,15 @@ export const useAuthStore = create<AuthState>((set) => ({
   token: localStorage.getItem('token'),
   isAuthenticated: !!localStorage.getItem('token'),
   loading: false,
+  initialized: false,
 
   login: async (phone: string, password: string) => {
     set({ loading: true })
     try {
       const res = await authApi.login(phone, password)
-      const { token, user } = res.data
+      const { token, user } = res.data!
       localStorage.setItem('token', token)
-      set({ user, token, isAuthenticated: true, loading: false })
+      set({ user, token, isAuthenticated: true, loading: false, initialized: true })
     } catch (error) {
       set({ loading: false })
       throw error
@@ -42,9 +44,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ loading: true })
     try {
       const res = await authApi.register(phone, password, name)
-      const { token, user } = res.data
+      const { token, user } = res.data!
       localStorage.setItem('token', token)
-      set({ user, token, isAuthenticated: true, loading: false })
+      set({ user, token, isAuthenticated: true, loading: false, initialized: true })
     } catch (error) {
       set({ loading: false })
       throw error
@@ -53,16 +55,21 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   logout: () => {
     localStorage.removeItem('token')
-    set({ user: null, token: null, isAuthenticated: false })
+    set({ user: null, token: null, isAuthenticated: false, initialized: true })
   },
 
   loadUser: async () => {
+    const token = localStorage.getItem('token')
+    if (!token) {
+      set({ user: null, token: null, isAuthenticated: false, initialized: true })
+      return
+    }
     try {
       const res = await authApi.getMe()
-      set({ user: res.data, isAuthenticated: true })
+      set({ user: res.data as any, isAuthenticated: true, initialized: true })
     } catch {
       localStorage.removeItem('token')
-      set({ user: null, token: null, isAuthenticated: false })
+      set({ user: null, token: null, isAuthenticated: false, initialized: true })
     }
   },
 }))

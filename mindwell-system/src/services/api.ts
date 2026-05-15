@@ -25,6 +25,15 @@ async function request<T>(
       headers,
     })
 
+    const contentType = response.headers.get('content-type') || ''
+    if (!contentType.includes('application/json')) {
+      if (response.status === 401) {
+        localStorage.removeItem('token')
+        window.location.href = '/login'
+      }
+      throw new Error('服务器响应格式异常，请稍后重试')
+    }
+
     const data = await response.json()
 
     if (!response.ok) {
@@ -37,10 +46,10 @@ async function request<T>(
 
     return data
   } catch (error) {
-    if (error instanceof Error) {
-      throw error
+    if (error instanceof TypeError && error.message.includes('fetch')) {
+      throw new Error('网络连接失败，请检查网络')
     }
-    throw new Error('网络错误，请检查网络连接')
+    throw error
   }
 }
 
